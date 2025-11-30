@@ -11,13 +11,13 @@ const authenticateToken = async (req, res, next) => {
 
   try {
     const decoded = jwt.verify(token, process.env.JWT_SECRET);
-    const [users] = await pool.execute('SELECT id, email, is_admin FROM users WHERE id = ?', [decoded.userId]);
+    const users = await pool.query('SELECT id, email, is_admin FROM users WHERE id = $1', [decoded.userId]);
     
-    if (users.length === 0) {
+    if (users.rows.length === 0) {
       return res.status(401).json({ message: 'Invalid token' });
     }
 
-    req.user = users[0];
+    req.user = users.rows[0];
     next();
   } catch (error) {
     return res.status(403).json({ message: 'Invalid token' });

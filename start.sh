@@ -7,6 +7,8 @@ killall node 2>/dev/null
 
 # Start backend server
 cd "/home/velu/Documents/Farm Linkx/backend"
+echo "🗄️ Initializing database..."
+node init-db.js
 echo "📡 Starting backend server..."
 nohup node server.js > server.log 2>&1 &
 

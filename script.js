@@ -1,11 +1,15 @@
-        // Sample data for products and subscriptions
+        // Products loaded from database
         let products = [
-            { id: 1, name: "Fresh Milk", price: 50, priceText: "₹50", image: "https://images.unsplash.com/photo-1563636619-e9143da7973b?ixlib=rb-1.2.1&auto=format&fit=crop&w=500&q=60" },
-            { id: 2, name: "Organic Vegetables", price: 120, priceText: "₹120", image: "https://images.unsplash.com/photo-1540420773420-3366772f4999?ixlib=rb-1.2.1&auto=format&fit=crop&w=500&q=60" },
-            { id: 3, name: "Pure Honey", price: 350, priceText: "₹350", image: "https://images.unsplash.com/photo-1587049352846-4a222e784d38?ixlib=rb-1.2.1&auto=format&fit=crop&w=500&q=60" },
-            { id: 4, name: "Fresh Ghee", price: 550, priceText: "₹550", image: "https://images.unsplash.com/photo-1608248543803-ba4f8c70ae0b?ixlib=rb-1.2.1&auto=format&fit=crop&w=500&q=60" },
-            { id: 5, name: "Organic Grains", price: 180, priceText: "₹180", image: "https://images.unsplash.com/photo-1592924357228-91a4daadcfea?ixlib=rb-1.2.1&auto=format&fit=crop&w=500&q=60" },
-            { id: 6, name: "Farm Fresh Eggs", price: 90, priceText: "₹90", image: "https://images.unsplash.com/photo-1582722872445-44dc5f7e3c8f?ixlib=rb-1.2.1&auto=format&fit=crop&w=500&q=60" }
+            { id: 19, name: "Fresh Milk", price: 50.00, priceText: "₹50", image: "https://images.unsplash.com/photo-1550583724-b2692b85b150?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80" },
+            { id: 20, name: "Organic Vegetables", price: 120.00, priceText: "₹120", image: "https://images.unsplash.com/photo-1540420773420-3366772f4999?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80" },
+            { id: 21, name: "Pure Honey", price: 350.00, priceText: "₹350", image: "https://images.unsplash.com/photo-1558642452-9d2a7deb7f62?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80" },
+            { id: 22, name: "Fresh Ghee", price: 550.00, priceText: "₹550", image: "https://images.unsplash.com/photo-1599599810769-bcde5a160d32?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80" },
+            { id: 23, name: "Organic Rice", price: 180.00, priceText: "₹180", image: "https://images.unsplash.com/photo-1574323347407-f5e1ad6d020b?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80" },
+            { id: 24, name: "Farm Fresh Eggs", price: 90.00, priceText: "₹90", image: "https://images.unsplash.com/photo-1518569656558-1f25e69d93d7?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80" },
+            { id: 25, name: "Organic Tomatoes", price: 80.00, priceText: "₹80", image: "https://media.istockphoto.com/id/466175630/photo/tomato-isolated-on-white-background.jpg?s=612x612&w=0&k=20&c=ELzCVzaiRMgiO7A5zQLkuws0N_lvPxrgJWPn7C7BXz0=" },
+            { id: 26, name: "Fresh Paneer", price: 200.00, priceText: "₹200", image: "https://images.unsplash.com/photo-1631452180519-c014fe946bc7?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80" },
+            { id: 27, name: "Organic Carrots", price: 60.00, priceText: "₹60", image: "https://images.unsplash.com/photo-1445282768818-728615cc910a?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80" },
+            { id: 28, name: "Fresh Yogurt", price: 70.00, priceText: "₹70", image: "https://static.vecteezy.com/system/resources/thumbnails/027/291/697/small/healthy-breakfast-with-fresh-greek-yogurt-free-png.png" }
         ];
 
         // Cart functionality
@@ -142,6 +146,11 @@
             displayCartItems();
         });
 
+        adminLoginBtn.addEventListener('click', () => {
+            // Quick admin login
+            adminLogin();
+        });
+
         closeModalBtns.forEach(btn => {
             btn.addEventListener('click', () => {
                 loginModal.style.display = 'none';
@@ -164,19 +173,497 @@
             loginModal.style.display = 'flex';
         });
 
+        // Admin login function
+        async function adminLogin() {
+            try {
+                const response = await fetch('/api/auth/login', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        email: 'admin@gmail.com',
+                        password: 'admin123'
+                    })
+                });
+
+                const data = await response.json();
+                
+                if (response.ok) {
+                    localStorage.setItem('currentUser', JSON.stringify(data.user));
+                    localStorage.setItem('token', data.token);
+                    showAdminPanel();
+                    loadAdminData();
+                } else {
+                    alert('Admin login failed: ' + data.message);
+                }
+            } catch (error) {
+                console.error('Admin login error:', error);
+                alert('Admin login failed. Please try again.');
+            }
+        }
+
+        // Show admin panel
+        function showAdminPanel() {
+            document.querySelector('header').style.display = 'none';
+            document.querySelector('.hero').style.display = 'none';
+            document.querySelector('#products').style.display = 'none';
+            document.querySelector('#subscriptions').style.display = 'none';
+            document.querySelector('.about').style.display = 'none';
+            document.querySelector('footer').style.display = 'none';
+            adminPanel.style.display = 'block';
+        }
+
+        // Back to site functionality
+        backToSiteBtn.addEventListener('click', () => {
+            document.querySelector('header').style.display = 'block';
+            document.querySelector('.hero').style.display = 'block';
+            document.querySelector('#products').style.display = 'block';
+            document.querySelector('#subscriptions').style.display = 'block';
+            document.querySelector('.about').style.display = 'block';
+            document.querySelector('footer').style.display = 'block';
+            adminPanel.style.display = 'none';
+        });
+
+        // Load admin data from API
+        async function loadAdminData() {
+            try {
+                // Load stats
+                const statsResponse = await fetch('/api/admin/stats');
+                const stats = await statsResponse.json();
+                
+                document.getElementById('totalUsers').textContent = stats.totalUsers;
+                document.getElementById('totalOrders').textContent = stats.totalOrders;
+                document.getElementById('totalRevenue').textContent = `₹${stats.totalRevenue}`;
+                document.getElementById('activeSubscriptions').textContent = stats.activeSubscriptions;
+
+                // Load recent orders
+                const ordersResponse = await fetch('/api/admin/orders');
+                const orders = await ordersResponse.json();
+                
+                const ordersTableBody = document.querySelector('#ordersTable tbody');
+                ordersTableBody.innerHTML = '';
+                
+                orders.forEach(order => {
+                    const row = document.createElement('tr');
+                    row.innerHTML = `
+                        <td>#${order.order_number}</td>
+                        <td>${order.customer_name}</td>
+                        <td>₹${order.total_amount}</td>
+                        <td><span class="status-badge status-${order.status}">${order.status}</span></td>
+                        <td>${order.items || 'No items'}</td>
+                    `;
+                    ordersTableBody.appendChild(row);
+                });
+
+                // Load recent users
+                const usersResponse = await fetch('/api/admin/users');
+                const users = await usersResponse.json();
+                
+                const usersTableBody = document.querySelector('#usersTable tbody');
+                usersTableBody.innerHTML = '';
+                
+                users.forEach(user => {
+                    const row = document.createElement('tr');
+                    const joinDate = new Date(user.created_at).toLocaleDateString();
+                    row.innerHTML = `
+                        <td>${user.name}</td>
+                        <td>${user.email}</td>
+                        <td>${joinDate}</td>
+                    `;
+                    usersTableBody.appendChild(row);
+                });
+                
+            } catch (error) {
+                console.error('Error loading admin data:', error);
+            }
+        }
+
         // Login form submission
         loginForm.addEventListener('submit', async (e) => {
             e.preventDefault();
             const email = document.getElementById('loginEmail').value;
             const password = document.getElementById('loginPassword').value;
+
+            try {
+                const response = await fetch('/api/auth/login', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ email, password })
+                });
+
+                const data = await response.json();
+                
+                if (response.ok) {
+                    localStorage.setItem('currentUser', JSON.stringify(data.user));
+                    localStorage.setItem('token', data.token);
+                    updateAuthUI(data.user);
+                    loginModal.style.display = 'none';
+                    loginForm.reset();
+                } else {
+                    alert('Login failed: ' + data.message);
+                }
+            } catch (error) {
+                console.error('Login error:', error);
+                alert('Login failed. Please try again.');
+            }
+        });
+
+        // Signup form submission
+        signupForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const name = document.getElementById('signupName').value;
+            const email = document.getElementById('signupEmail').value;
+            const password = document.getElementById('signupPassword').value;
+            const phone = document.getElementById('signupPhone').value;
+            const address = document.getElementById('signupAddress').value;
+
+            try {
+                const response = await fetch('/api/auth/register', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ name, email, password, phone, address })
+                });
+
+                const data = await response.json();
+                
+                if (response.ok) {
+                    alert('Registration successful! Please login.');
+                    signupModal.style.display = 'none';
+                    loginModal.style.display = 'flex';
+                    signupForm.reset();
+                } else {
+                    alert('Registration failed: ' + data.message);
+                }
+            } catch (error) {
+                console.error('Registration error:', error);
+                alert('Registration failed. Please try again.');
+            }
+        });
+
+        // Update authentication UI
+        function updateAuthUI(user) {
+            if (user) {
+                loginBtn.style.display = 'none';
+                signupBtn.style.display = 'none';
+                logoutBtn.style.display = 'inline-block';
+                logoutBtn.textContent = `Logout (${user.name})`;
+            } else {
+                loginBtn.style.display = 'inline-block';
+                signupBtn.style.display = 'inline-block';
+                logoutBtn.style.display = 'none';
+            }
+        }
+
+        // Logout functionality
+        logoutBtn.addEventListener('click', () => {
+            localStorage.removeItem('currentUser');
+            localStorage.removeItem('token');
+            updateAuthUI(null);
+            // Hide admin panel if visible
+            if (adminPanel.style.display === 'block') {
+                backToSiteBtn.click();
+            }
+        });
+
+        // Cart functionality
+        function addToCart(productId) {
+            const product = products.find(p => p.id === productId);
+            if (product) {
+                const existingItem = cart.find(item => item.id === productId);
+                if (existingItem) {
+                    existingItem.quantity += 1;
+                } else {
+                    cart.push({ ...product, quantity: 1 });
+                }
+                localStorage.setItem('cart', JSON.stringify(cart));
+                updateCartUI();
+            }
+        }
+
+        function removeFromCart(productId) {
+            cart = cart.filter(item => item.id !== productId);
+            localStorage.setItem('cart', JSON.stringify(cart));
+            updateCartUI();
+            displayCartItems();
+        }
+
+        function updateQuantity(productId, newQuantity) {
+            if (newQuantity <= 0) {
+                removeFromCart(productId);
+                return;
+            }
+            
+            const item = cart.find(item => item.id === productId);
+            if (item) {
+                item.quantity = newQuantity;
+                localStorage.setItem('cart', JSON.stringify(cart));
+                updateCartUI();
+                displayCartItems();
+            }
+        }
+
+        function updateCartUI() {
+            const totalItems = cart.reduce((sum, item) => sum + item.quantity, 0);
+            const totalPrice = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+            
+            cartCount.textContent = totalItems;
+            cartTotal.textContent = totalPrice.toFixed(2);
+        }
+
+        function displayCartItems() {
+            cartItems.innerHTML = '';
+            
+            if (cart.length === 0) {
+                cartItems.innerHTML = '<p class="empty-cart">Your cart is empty</p>';
+                return;
+            }
+            
+            cart.forEach(item => {
+                const cartItem = document.createElement('div');
+                cartItem.className = 'cart-item';
+                cartItem.innerHTML = `
+                    <div class="cart-item-info">
+                        <div class="cart-item-name">${item.name}</div>
+                        <div class="cart-item-price">₹${item.price}</div>
+                    </div>
+                    <div class="cart-item-controls">
+                        <button class="quantity-btn" onclick="updateQuantity(${item.id}, ${item.quantity - 1})">-</button>
+                        <span class="quantity">${item.quantity}</span>
+                        <button class="quantity-btn" onclick="updateQuantity(${item.id}, ${item.quantity + 1})">+</button>
+                    </div>
+                    <button class="remove-item" onclick="removeFromCart(${item.id})">Remove</button>
+                `;
+                cartItems.appendChild(cartItem);
+            });
+        }
+
+        // Clear cart
+        clearCartBtn.addEventListener('click', () => {
+            cart = [];
+            localStorage.setItem('cart', JSON.stringify(cart));
+            updateCartUI();
+            displayCartItems();
+        });
+
+        // Checkout functionality
+        checkoutBtn.addEventListener('click', () => {
+            const currentUser = JSON.parse(localStorage.getItem('currentUser'));
+            if (!currentUser) {
+                alert('Please login to proceed with checkout');
+                cartModal.style.display = 'none';
+                loginModal.style.display = 'flex';
+                return;
+            }
+            
+            if (cart.length === 0) {
+                alert('Your cart is empty');
+                return;
+            }
+            
+            // Display checkout items
+            const checkoutItems = document.getElementById('checkoutItems');
+            const checkoutTotal = document.getElementById('checkoutTotal');
+            
+            checkoutItems.innerHTML = '';
+            let total = 0;
+            
+            cart.forEach(item => {
+                const itemTotal = item.price * item.quantity;
+                total += itemTotal;
+                
+                const checkoutItem = document.createElement('div');
+                checkoutItem.className = 'checkout-item';
+                checkoutItem.innerHTML = `
+                    <span>${item.name} x ${item.quantity}</span>
+                    <span>₹${itemTotal.toFixed(2)}</span>
+                `;
+                checkoutItems.appendChild(checkoutItem);
+            });
+            
+            checkoutTotal.textContent = total.toFixed(2);
+            
+            cartModal.style.display = 'none';
+            checkoutModal.style.display = 'flex';
+        });
+
+        // Checkout form submission
+        checkoutForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const currentUser = JSON.parse(localStorage.getItem('currentUser'));
+            const token = localStorage.getItem('token');
+            
+            if (!currentUser || !token) {
+                alert('Please login to place order');
+                return;
+            }
+            
+            const deliveryAddress = document.getElementById('deliveryAddress').value;
+            const paymentMethod = document.getElementById('paymentMethod').value;
+            
+            const orderData = {
+                items: cart.map(item => ({
+                    product_id: item.id,
+                    quantity: item.quantity,
+                    price: item.price
+                })),
+                delivery_address: deliveryAddress,
+                payment_method: paymentMethod,
+                total_amount: cart.reduce((sum, item) => sum + (item.price * item.quantity), 0)
+            };
+            
+            try {
+                const response = await fetch('/api/orders', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${token}`
+                    },
+                    body: JSON.stringify(orderData)
+                });
+                
+                const data = await response.json();
+                
+                if (response.ok) {
+                    if (paymentMethod === 'razorpay') {
+                        // Initialize Razorpay payment
+                        const options = {
+                            key: 'rzp_test_9WseLfh9L8zK5e',
+                            amount: orderData.total_amount * 100,
+                            currency: 'INR',
+                            name: 'FarmLinkX',
+                            description: 'Order Payment',
+                            order_id: data.razorpay_order_id,
+                            handler: function(response) {
+                                alert('Payment successful! Order placed.');
+                                cart = [];
+                                localStorage.setItem('cart', JSON.stringify(cart));
+                                updateCartUI();
+                                checkoutModal.style.display = 'none';
+                                checkoutForm.reset();
+                            },
+                            prefill: {
+                                name: currentUser.name,
+                                email: currentUser.email
+                            }
+                        };
+                        
+                        const rzp = new Razorpay(options);
+                        rzp.open();
+                    } else {
+                        alert('Order placed successfully! You can pay on delivery.');
+                        cart = [];
+                        localStorage.setItem('cart', JSON.stringify(cart));
+                        updateCartUI();
+                        checkoutModal.style.display = 'none';
+                        checkoutForm.reset();
+                    }
+                } else {
+                    alert('Order failed: ' + data.message);
+                }
+            } catch (error) {
+                console.error('Order error:', error);
+                alert('Order failed. Please try again.');
+            }
+        });
+
+        // Subscription functionality
+        function subscribeToPlan(planId) {
+            const currentUser = JSON.parse(localStorage.getItem('currentUser'));
+            if (!currentUser) {
+                alert('Please login to subscribe to a plan');
+                loginModal.style.display = 'flex';
+                return;
+            }
+            
+            selectedSubscriptionPlan = subscriptionPlans.find(plan => plan.id === planId);
+            
+            if (selectedSubscriptionPlan) {
+                const selectedPlanDiv = document.getElementById('selectedPlan');
+                selectedPlanDiv.innerHTML = `
+                    <h3>${selectedSubscriptionPlan.name}</h3>
+                    <p class="plan-price">${selectedSubscriptionPlan.priceText}</p>
+                    <ul class="plan-features">
+                        ${selectedSubscriptionPlan.features.map(feature => `<li>${feature}</li>`).join('')}
+                    </ul>
+                `;
+                
+                subscriptionModal.style.display = 'flex';
+            }
+        }
+
+        // Subscription form submission
+        subscriptionForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const currentUser = JSON.parse(localStorage.getItem('currentUser'));
+            const token = localStorage.getItem('token');
+            
+            if (!currentUser || !token) {
+                alert('Please login to subscribe');
+                return;
+            }
+            
+            const subscriptionAddress = document.getElementById('subscriptionAddress').value;
+            const subscriptionPayment = document.getElementById('subscriptionPayment').value;
+            
+            const subscriptionData = {
+                plan_id: selectedSubscriptionPlan.id,
+                delivery_address: subscriptionAddress,
+                payment_method: subscriptionPayment
+            };
+            
+            try {
+                const response = await fetch('/api/subscriptions', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${token}`
+                    },
+                    body: JSON.stringify(subscriptionData)
+                });
+                
+                const data = await response.json();
+                
+                if (response.ok) {
+                    // Initialize Razorpay payment for subscription
+                    const options = {
+                        key: 'rzp_test_9WseLfh9L8zK5e',
+                        amount: selectedSubscriptionPlan.price * 100,
+                        currency: 'INR',
+                        name: 'FarmLinkX',
+                        description: `${selectedSubscriptionPlan.name} Subscription`,
+                        order_id: data.razorpay_order_id,
+                        handler: function(response) {
+                            alert('Subscription successful!');
+                            subscriptionModal.style.display = 'none';
+                            subscriptionForm.reset();
+                        },
+                        prefill: {
+                            name: currentUser.name,
+                            email: currentUser.email
+                        }
+                    };
+                    
+                    const rzp = new Razorpay(options);
+                    rzp.open();
+                } else {
+                    alert('Subscription failed: ' + data.message);
+                }
+            } catch (error) {
+                console.error('Subscription error:', error);
+                alert('Subscription failed. Please try again.');
+            }
+        });sword').value;
             
             // Check if it's admin login
             if (email === 'admin@gmail.com' && password === 'admin123') {
-                const adminUser = { email, isAdmin: true, name: 'Admin', id: 1 };
-                localStorage.setItem('currentUser', JSON.stringify(adminUser));
-                updateAuthUI(adminUser);
-                showAdminPanel();
-                loginModal.style.display = 'none';
+                window.location.href = 'admin.html';
                 return;
             }
             
